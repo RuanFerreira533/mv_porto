@@ -1,0 +1,554 @@
+@import "tailwindcss";
+
+@theme {
+  --color-carvao: #101112;
+  --color-grafite: #202124;
+  --color-faixa: #1b1c1e;
+  --color-dourado: #c4a269;
+  --color-off: #f2f0eb;
+  --color-cinza: #929292;
+  --color-linha: rgb(242 240 235 / 0.12);
+  /* curvas do movimento (spec 0.9): saída longa para entradas, meio-a-meio para a foto que cresce */
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-meio: cubic-bezier(0.65, 0, 0.35, 1);
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+
+body {
+  background: var(--color-carvao);
+  color: var(--color-off);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  /* cobre as transições do Tailwind nos componentes (setas, ícones que giram, nome que desliza): estado muda sem movimento */
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-off);
+  outline-offset: 3px;
+}
+
+/* Papéis tipográficos medidos no Nivara (375 / 1366 / 1920 px), pedido do usuário 2026-12-08:
+   título do topo 52/116/136, frase 34/~55, título de seção ~32–44, subtítulo 28, corpo 18, rótulo 15. */
+@layer components {
+  .contido {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1440px;
+    padding-inline: 20px;
+  }
+  .secao {
+    padding-top: 96px;
+  }
+  /* Faixa (pedido do usuário, 2026-12-08: o site parecia uma coisa só): seções alternam entre o carvão
+     e um tom um pouco mais claro, de ponta a ponta da tela. O fundo vaza do .contido pela sombra e o
+     clip-path só corta em cima e embaixo; embaixo ganha o mesmo respiro de cima, e a seção de antes
+     (sem respiro embaixo) ganha distância pela margem. */
+  .faixa {
+    margin-top: 96px;
+    background: var(--color-faixa);
+    box-shadow: 0 0 0 100vmax var(--color-faixa);
+    clip-path: inset(0 -100vmax);
+    padding-bottom: 96px;
+  }
+  /* Última seção já é faixa: o rodapé (também faixa) encosta nela, separado só por um fio, em vez de
+     uma tira de carvão solta no meio (pedido do usuário, 2026-12-08). */
+  /* Perguntas frequentes em fundo claro (pedido do usuário, 2026-12-08: diferenciar do rodapé). Mesmo
+     esquema da .faixa, com as cores invertidas; o cabeçalho (blend difference) se ajusta sozinho. */
+  .secao-clara {
+    margin-top: 96px;
+    padding-bottom: 96px;
+    background: #f2f0eb; /* literal: --color-off é invertido logo abaixo */
+    box-shadow: 0 0 0 100vmax #f2f0eb;
+    clip-path: inset(0 -100vmax);
+    color: var(--color-carvao);
+    --color-linha: rgb(16 17 18 / 0.14);
+    --color-cinza: #5f5f5f;
+    --color-off: #101112;
+  }
+  /* Duas faixas seguidas encostam: sem tira de carvão entre elas (pedido do usuário, 2026-12-08) */
+  :is(.faixa, .secao-clara) + :is(.faixa, .secao-clara) {
+    margin-top: 0 !important;
+  }
+  main:has(> * > :is(.faixa, .secao-clara):last-child) + .rodape-fundo {
+    margin-top: 0 !important; /* vence o lg:mt-40 da camada utilities */
+    border-top: 1px solid var(--color-linha);
+  }
+  .h1-home {
+    font-size: clamp(3.25rem, 8.5vw, 8.5rem);
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .h1-servico {
+    font-size: clamp(2.5rem, 5.5vw, 5.25rem);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+  }
+  /* chamada final: grande como o "Let's talk" do Nivara */
+  .h2-grande {
+    font-size: clamp(2.75rem, 6.75vw, 6rem);
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .h2 {
+    font-size: clamp(2rem, 1.6rem + 1.2vw, 2.75rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .frase {
+    font-size: clamp(2.125rem, 1.6rem + 2.3vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .item {
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .rotulo {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+  @media (min-width: 768px) {
+    .contido {
+      padding-inline: 32px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .secao {
+      padding-top: 160px;
+    }
+    .faixa,
+    .secao-clara {
+      margin-top: 160px;
+      padding-bottom: 160px;
+    }
+  }
+}
+
+
+/* ---------- Movimento (spec 0.9) ----------
+   Abertura (.entra*): só CSS, roda sem JS e termina sempre no estado final.
+   Revelação no scroll (.revela, .linhas, .letras, .traco, .foto-revela): Movimento.tsx marca .espera
+   só no que está abaixo da tela e troca por .visto quando entra; sem JS nada fica escondido.
+   Com prefers-reduced-motion nenhuma regra de movimento se aplica. --d: atraso da abertura;
+   --dr: atraso da revelação (cascata calculada no JS); --i: linha ou letra. */
+
+/* Fio divisório desenhado num ::before (sem movimento, fica inteiro como a borda que substitui). */
+.traco {
+  position: relative;
+  border-top-color: transparent;
+}
+.traco::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  height: 1px;
+  background: var(--traco, var(--color-linha));
+  transform-origin: left;
+}
+
+/* Palavras/letras em máscara (Palavras.tsx). vertical-align: top e a folga compensada mantêm o layout
+   igual ao do texto corrido; a folga deixa acentos e descendentes fora do corte. */
+.mascara {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  overflow: clip;
+  padding: 0.15em 0.06em 0.25em;
+  margin: -0.15em -0.06em -0.25em;
+}
+.peca {
+  display: inline-block;
+}
+
+.foto-revela {
+  overflow: hidden;
+  overflow: clip;
+}
+
+
+/* Cabeçalho sem fundo (pedido do usuário, 2026-12-08): só as letras, em off-white com mix-blend
+   difference, então elas mesmas trocam de cor conforme o que passa por baixo (escuras sobre foto clara).
+   Com o menu do celular aberto o painel precisa das cores normais. */
+.cabecalho {
+  mix-blend-mode: difference;
+}
+html[data-menu-aberto] .cabecalho {
+  mix-blend-mode: normal;
+}
+/* o menu do celular mora dentro do cabeçalho e é sempre escuro */
+.tema-escuro {
+  --color-off: #f2f0eb;
+  --color-carvao: #101112;
+  --color-cinza: #929292;
+  --color-dourado: #c4a269;
+  --color-linha: rgb(242 240 235 / 0.12);
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes descer {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+/* desce a altura da linha mais 0.4em: passa da folga de baixo da .mascara (0.25em) com sobra para acentos */
+@keyframes emergir {
+  from {
+    transform: translateY(calc(100% + 0.4em));
+  }
+}
+@keyframes tracar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes cortina {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+}
+@keyframes assentar {
+  from {
+    transform: scale(1.18);
+  }
+}
+/* Foto do topo: aparece pequena no centro e cresce até o tamanho final, com a imagem crescendo junto. */
+@keyframes quadro-cresce {
+  0% {
+    opacity: 0;
+    clip-path: inset(20% 24%);
+  }
+  12% {
+    opacity: 1;
+    clip-path: inset(20% 24%);
+  }
+  100% {
+    clip-path: inset(0);
+  }
+}
+@keyframes quadro-assenta {
+  0%,
+  12% {
+    transform: scale(0.7);
+  }
+}
+@keyframes pulso {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes cortina-menu {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes paralaxe {
+  from {
+    translate: 0 -6%;
+  }
+  to {
+    translate: 0 6%;
+  }
+}
+/* Entrada do topo só com transform (composto na GPU, não trava enquanto a página monta): o quadro
+   cresce de 30% a 100% e a foto dentro faz a escala inversa, então ela parece uma janela que abre, com
+   um zoom leve de 1,25 a 1. Quadros gerados de 5 em 5% com curva de entrada e saída (timing linear). */
+@keyframes abertura-cresce {
+  0% { transform: scale(0.3000); opacity: 0.00; }
+  5% { transform: scale(0.3000); opacity: 0.62; }
+  10% { transform: scale(0.3000); opacity: 1; }
+  15% { transform: scale(0.3005); }
+  20% { transform: scale(0.3038); }
+  25% { transform: scale(0.3130); }
+  30% { transform: scale(0.3307); }
+  35% { transform: scale(0.3600); }
+  40% { transform: scale(0.4037); }
+  45% { transform: scale(0.4647); }
+  50% { transform: scale(0.5458); }
+  55% { transform: scale(0.6500); }
+  60% { transform: scale(0.7542); }
+  65% { transform: scale(0.8353); }
+  70% { transform: scale(0.8963); }
+  75% { transform: scale(0.9400); }
+  80% { transform: scale(0.9693); }
+  85% { transform: scale(0.9870); }
+  90% { transform: scale(0.9962); }
+  95% { transform: scale(0.9995); }
+  100% { transform: scale(1.0000); }
+}
+@keyframes abertura-assenta {
+  0% { transform: scale(4.1667); }
+  5% { transform: scale(4.1667); }
+  10% { transform: scale(4.1667); }
+  15% { transform: scale(4.1594); }
+  20% { transform: scale(4.1095); }
+  25% { transform: scale(3.9793); }
+  30% { transform: scale(3.7464); }
+  35% { transform: scale(3.4126); }
+  40% { transform: scale(3.0046); }
+  45% { transform: scale(2.5635); }
+  50% { transform: scale(2.1293); }
+  55% { transform: scale(1.7308); }
+  60% { transform: scale(1.4423); }
+  65% { transform: scale(1.2676); }
+  70% { transform: scale(1.1570); }
+  75% { transform: scale(1.0866); }
+  80% { transform: scale(1.0430); }
+  85% { transform: scale(1.0178); }
+  90% { transform: scale(1.0052); }
+  95% { transform: scale(1.0007); }
+  100% { transform: scale(1.0000); }
+}
+@keyframes desenha-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes acende {
+  from {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+@keyframes enche-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes marca {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes sumir {
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrada do site = topo da home: a foto de fundo nasce pequena no centro e cresce até a tela cheia
+     (~1,5 s); título, textos e cabeçalho esperam --intro. Volta a rodar ao voltar para a home. */
+  .topo-home,
+  html:has(.topo-home) .cabecalho {
+    --intro: 1450ms;
+  }
+  .entra-palco {
+    animation: abertura-cresce 1700ms linear 100ms backwards;
+    will-change: transform;
+  }
+  .entra-palco img {
+    animation: abertura-assenta 1700ms linear 100ms backwards;
+    will-change: transform;
+  }
+
+  /* Abertura (topo de cada página): tudo no estado final em ~1,2 s */
+  .entra {
+    animation: subir 800ms var(--ease-saida) calc(var(--d, 0ms) + var(--intro, 0ms)) backwards;
+  }
+  .entra-fade {
+    animation: surgir 600ms ease-out calc(var(--d, 0ms) + var(--intro, 0ms)) backwards;
+  }
+  .entra-palavras .peca {
+    animation: emergir 850ms var(--ease-saida) calc(var(--d, 0ms) + var(--intro, 0ms) + var(--i, 0) * 70ms) backwards;
+  }
+  .entra-traco::before {
+    animation: tracar 900ms var(--ease-saida) calc(var(--d, 0ms) + var(--intro, 0ms)) backwards;
+  }
+  .entra-foto {
+    animation: quadro-cresce 1150ms var(--ease-meio) var(--intro, 0ms) backwards;
+  }
+  .entra-foto > * {
+    animation: quadro-assenta 1150ms var(--ease-meio) var(--intro, 0ms) backwards;
+  }
+  .entra-topo {
+    animation: descer 700ms var(--ease-saida) calc(250ms + var(--intro, 0ms)) backwards;
+  }
+
+  /* Revelação no scroll */
+  .revela.espera {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  .revela.visto {
+    animation: subir 900ms var(--ease-saida) var(--dr, 0ms) backwards;
+  }
+  :is(.linhas, .letras).espera .peca {
+    transform: translateY(calc(100% + 0.4em));
+  }
+  .linhas.visto .peca {
+    animation: emergir 1000ms var(--ease-saida) calc(var(--dr, 0ms) + var(--i, 0) * 110ms) backwards;
+  }
+  .letras.visto .peca {
+    animation: emergir 1100ms var(--ease-saida) calc(var(--dr, 0ms) + var(--i, 0) * 55ms) backwards;
+  }
+  .traco.espera::before {
+    transform: scaleX(0);
+  }
+  .traco.visto::before {
+    animation: tracar 1100ms var(--ease-saida) var(--dr, 0ms) backwards;
+  }
+  .foto-revela.espera {
+    clip-path: inset(100% 0 0);
+  }
+  .foto-revela.visto {
+    animation: cortina 1200ms var(--ease-saida) var(--dr, 0ms) backwards;
+  }
+  .foto-revela.espera > :first-child {
+    transform: scale(1.18);
+  }
+  .foto-revela.visto > :first-child {
+    animation: assentar 1400ms var(--ease-saida) var(--dr, 0ms) backwards;
+  }
+
+  /* Scroll ligado à posição (onde o navegador suporta; sem suporte fica tudo no estado final) */
+  @supports (animation-timeline: view()) {
+    /* Linha do tempo (LinhaDoTempo.tsx): a "tela" da linha termina no meio da viewport, então o
+       dourado avança com a ponta no meio da tela, e cada número acende quando a ponta chega nele. */
+    .linha-trilho {
+      view-timeline: --linha block;
+      view-timeline-inset: 0% 50%;
+    }
+    .linha-preenche {
+      animation: desenha-y linear both;
+      animation-timeline: --linha;
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+    .linha-ponto {
+      animation: acende linear both;
+      animation-timeline: view(block 0% 50%);
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+    /* Exemplos das etapas: cada peça acontece enquanto o cartão sobe até o meio da tela, uma depois da outra */
+    .demo :is(.demo-peca, .demo-barra, .demo-marca) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: cover calc(12% + var(--i, 0) * 7%) cover calc(24% + var(--i, 0) * 7%);
+    }
+    .demo .demo-peca {
+      animation-name: subir;
+    }
+    .demo .demo-barra {
+      animation-name: enche-x;
+      transform-origin: left;
+    }
+    .demo .demo-marca {
+      animation-name: marca;
+    }
+
+    /* fotos andam um pouco mais devagar que a página dentro do quadro */
+    .paralaxe {
+      scale: 1.14;
+      animation: paralaxe linear both;
+      animation-timeline: view();
+      transition: scale 1200ms var(--ease-saida);
+    }
+    :is(.trabalho figure, .cartao):hover .paralaxe {
+      scale: 1.2;
+    }
+  }
+
+  /* Botão flutuante: cresce com um leve passo além do tamanho e solta um único anel */
+  .flutuante {
+    transition:
+      opacity 300ms,
+      visibility 300ms,
+      scale 550ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  html[data-cta-fora] .flutuante::after {
+    animation: pulso 1200ms ease-out 350ms;
+  }
+
+  /* Menu do celular: cortina e itens em cascata a cada abertura */
+  .menu-painel {
+    animation: cortina-menu 550ms var(--ease-saida);
+  }
+  .menu-item {
+    animation: subir 600ms var(--ease-saida) calc(120ms + var(--i, 0) * 35ms) backwards;
+  }
+
+  /* Perguntas: abre a altura onde o navegador sabe animar até auto; a resposta sobe em qualquer um */
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 450ms var(--ease-saida),
+      content-visibility 450ms allow-discrete;
+  }
+  .faq[open]::details-content {
+    height: auto;
+  }
+  .faq[open] .faq-resposta {
+    animation: subir 600ms var(--ease-saida) 60ms backwards;
+  }
+
+
+  /* Troca de página (React <ViewTransition> nas páginas): a atual some rápido e a nova aparece logo
+     depois, sem cortina (a cortina com o recuo ficava brusca, pedido do usuário 2026-12-08). O texto da
+     página nova ainda faz a própria abertura (.entra). */
+  ::view-transition-old(.pagina) {
+    animation: sumir 220ms ease-in both;
+  }
+  ::view-transition-new(.pagina) {
+    animation: surgir 420ms ease-out 140ms both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
